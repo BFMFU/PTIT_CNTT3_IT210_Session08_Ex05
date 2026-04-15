@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Được Tạo Thành Công - VietTravel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            color: #27ae60;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .message {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .tour-info {
+            background: #f8f9fa;
+            border-left: 4px solid #27ae60;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: left;
+            border-radius: 5px;
+        }
+        
+        .tour-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .tour-info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .tour-info-label {
+            font-weight: 600;
+            color: #333;
+            min-width: 150px;
+        }
+        
+        .tour-info-value {
+            color: #666;
+            word-break: break-all;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        
+        button, a.btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-create-new {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-create-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-back {
+            background: #ecf0f1;
+            color: #333;
+        }
+        
+        .btn-back:hover {
+            background: #bdc3c7;
+        }
+        
+        .validation-summary {
+            background: #e8f8f5;
+            border: 1px solid #a9dfbf;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #1e5631;
+        }
+        
+        .validation-summary strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #0b4f29;
+        }
+        
+        .validation-summary ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-icon">✅</div>
+        
+        <h1>Tour Được Tạo Thành Công!</h1>
+        
+        <p class="message">
+            <span th:text="${message}">Tour mới đã được tạo thành công!</span>
+        </p>
+
+        <!-- Tour Information -->
+        <div class="tour-info">
+            <div class="tour-info-row">
+                <span class="tour-info-label">📍 Tên Tour:</span>
+                <span class="tour-info-value" th:text="${tour.tourName}">Loading...</span>
+            </div>
+            
+            <div class="tour-info-row">
+                <span class="tour-info-label">🔖 Mã Tour:</span>
+                <span class="tour-info-value" th:text="${tour.tourCode}">Loading...</span>
+            </div>
+            
+            <div class="tour-info-row">
+                <span class="tour-info-label">💰 Giá Người Lớn:</span>
+                <span class="tour-info-value" th:text="${#numbers.formatDecimal(tour.adultPrice, 0, 'DEFAULT', 0, 'DEFAULT') + ' VND'}">Loading...</span>
+            </div>
+            
+            <div class="tour-info-row">
+                <span class="tour-info-label">👶 Giá Trẻ Em:</span>
+                <span class="tour-info-value" th:text="${#numbers.formatDecimal(tour.childPrice, 0, 'DEFAULT', 0, 'DEFAULT') + ' VND'}">Loading...</span>
+            </div>
+            
+            <div class="tour-info-row">
+                <span class="tour-info-label">📅 Khởi Hành:</span>
+                <span class="tour-info-value" th:text="${#temporals.format(tour.startDate, 'dd/MM/yyyy')}">Loading...</span>
+            </div>
+            
+            <div class="tour-info-row">
+                <span class="tour-info-label">📅 Kết Thúc:</span>
+                <span class="tour-info-value" th:text="${#temporals.format(tour.endDate, 'dd/MM/yyyy')}">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Validation Confirmation -->
+        <div class="validation-summary">
+            <strong>✓ Tất cả kiểm tra Validation đã vượt qua:</strong>
+            <ul>
+                <li>✓ Tên tour không trống</li>
+                <li>✓ Mã tour đúng định dạng (VN_##### hoặc INT_#####)</li>
+                <li>✓ Giá vé người lớn > 0</li>
+                <li>✓ Giá vé trẻ em > 0 và ≤ giá người lớn</li>
+                <li>✓ Ngày khởi hành ≥ hôm nay</li>
+                <li>✓ Ngày kết thúc > ngày khởi hành</li>
+            </ul>
+        </div>
+
+        <!-- Button Group -->
+        <div class="button-group">
+            <a href="/tour/create" class="btn btn-create-new">+ Tạo Tour Mới</a>
+            <a href="/" class="btn btn-back">← Quay Lại</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Tour Mới - VietTravel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Error state styling */
+        input.input-error {
+            border-color: #e74c3c;
+            background-color: #fef5f5;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .error-message::before {
+            content: "⚠";
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-reset {
+            background: #ecf0f1;
+            color: #333;
+        }
+        
+        .btn-reset:hover {
+            background: #bdc3c7;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+        
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .hint-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 4px;
+            font-style: italic;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏖️ Tạo Tour Du Lịch Mới</h1>
+        
+        <div class="info-box">
+            <strong>💡 Hướng dẫn:</strong>
+            Vui lòng điền đầy đủ các thông tin tour du lịch. Hệ thống sẽ kiểm tra:
+            <ul style="margin-left: 20px; margin-top: 8px;">
+                <li>✓ Mã tour: VN_##### hoặc INT_##### (5 chữ số)</li>
+                <li>✓ Giá vé: Phải > 0, trẻ em ≤ người lớn</li>
+                <li>✓ Ngày: Khởi hành ≥ hôm nay, Kết thúc > Khởi hành</li>
+            </ul>
+        </div>
+
+        <form method="POST" th:action="@{/tour/create}" th:object="${tour}">
+            
+            <!-- Field 1: Tour Name -->
+            <div class="form-group">
+                <label for="tourName">Tên Tour *</label>
+                <input 
+                    type="text" 
+                    id="tourName" 
+                    th:field="*{tourName}"
+                    th:class="${#fields.hasErrors('tourName') ? 'input-error' : ''}"
+                    placeholder="Ví dụ: Hà Nội - Hạ Long - Sapa 5 Ngày 4 Đêm"
+                    required>
+                <div th:if="${#fields.hasErrors('tourName')}" class="error-message">
+                    <span th:errors="*{tourName}"></span>
+                </div>
+                <div class="hint-text">Nhập tên tour đầy đủ và mô tả ngắn gọn</div>
+            </div>
+
+            <!-- Field 2: Tour Code (Pattern Validation) -->
+            <div class="form-group">
+                <label for="tourCode">Mã Tour *</label>
+                <input 
+                    type="text" 
+                    id="tourCode" 
+                    th:field="*{tourCode}"
+                    th:class="${#fields.hasErrors('tourCode') ? 'input-error' : ''}"
+                    placeholder="Ví dụ: VN_00123 hoặc INT_45678"
+                    required>
+                <div th:if="${#fields.hasErrors('tourCode')}" class="error-message">
+                    <span th:errors="*{tourCode}"></span>
+                </div>
+                <div class="hint-text">
+                    ⚠️ Định dạng: VN_ hoặc INT_ + 5 chữ số (VD: VN_00001, INT_12345)
+                </div>
+            </div>
+
+            <!-- Row: Prices -->
+            <div class="form-row">
+                <!-- Field 3: Adult Price -->
+                <div class="form-group">
+                    <label for="adultPrice">Giá Người Lớn *</label>
+                    <input 
+                        type="number" 
+                        id="adultPrice" 
+                        th:field="*{adultPrice}"
+                        th:class="${#fields.hasErrors('adultPrice') ? 'input-error' : ''}"
+                        placeholder="1000000"
+                        required>
+                    <div th:if="${#fields.hasErrors('adultPrice')}" class="error-message">
+                        <span th:errors="*{adultPrice}"></span>
+                    </div>
+                    <div class="hint-text">VND, phải > 0</div>
+                </div>
+
+                <!-- Field 4: Child Price (Price Comparison) -->
+                <div class="form-group">
+                    <label for="childPrice">Giá Trẻ Em *</label>
+                    <input 
+                        type="number" 
+                        id="childPrice" 
+                        th:field="*{childPrice}"
+                        th:class="${#fields.hasErrors('childPrice') ? 'input-error' : ''}"
+                        placeholder="800000"
+                        required>
+                    <div th:if="${#fields.hasErrors('childPrice')}" class="error-message">
+                        <span th:errors="*{childPrice}"></span>
+                    </div>
+                    <div class="hint-text">VND, phải > 0 và ≤ giá người lớn</div>
+                </div>
+            </div>
+
+            <!-- Class-Level Error: Child Price vs Adult Price -->
+            <div th:if="${#fields.hasErrors('childPrice')}" class="error-message" style="border-left: 3px solid #e74c3c; padding-left: 10px; margin-bottom: 15px;">
+                <strong>Kiểm tra tuổi:</strong> 
+                <span th:errors="*{childPrice}" style="color: #e74c3c;"></span>
+            </div>
+
+            <!-- Row: Dates -->
+            <div class="form-row">
+                <!-- Field 5: Start Date (Date Validation) -->
+                <div class="form-group">
+                    <label for="startDate">Ngày Khởi Hành *</label>
+                    <input 
+                        type="date" 
+                        id="startDate" 
+                        th:field="*{startDate}"
+                        th:class="${#fields.hasErrors('startDate') ? 'input-error' : ''}"
+                        required>
+                    <div th:if="${#fields.hasErrors('startDate')}" class="error-message">
+                        <span th:errors="*{startDate}"></span>
+                    </div>
+                    <div class="hint-text">Phải ≥ hôm nay</div>
+                </div>
+
+                <!-- Field 6: End Date (Date Range Validation) -->
+                <div class="form-group">
+                    <label for="endDate">Ngày Kết Thúc *</label>
+                    <input 
+                        type="date" 
+                        id="endDate" 
+                        th:field="*{endDate}"
+                        th:class="${#fields.hasErrors('endDate') ? 'input-error' : ''}"
+                        required>
+                    <div th:if="${#fields.hasErrors('endDate')}" class="error-message">
+                        <span th:errors="*{endDate}"></span>
+                    </div>
+                    <div class="hint-text">Phải > ngày khởi hành</div>
+                </div>
+            </div>
+
+            <!-- Class-Level Error: End Date vs Start Date -->
+            <div th:if="${#fields.hasErrors('endDate')}" class="error-message" style="border-left: 3px solid #e74c3c; padding-left: 10px; margin-bottom: 15px;">
+                <strong>Kiểm tra ngày tháng:</strong> 
+                <span th:errors="*{endDate}" style="color: #e74c3c;"></span>
+            </div>
+
+            <!-- Button Group -->
+            <div class="button-group">
+                <button type="submit" class="btn-submit">✓ Tạo Tour</button>
+                <button type="reset" class="btn-reset">↻ Xóa</button>
+            </div>
+        </form>
+
+        <!-- Summary of Validation Flow -->
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ecf0f1; font-size: 12px; color: #7f8c8d; text-align: center;">
+            <strong>Validation Flow:</strong><br>
+            Form Submit → Controller (@Valid) → Validators → BindingResult → Error Display ✓
+        </div>
+    </div>
+</body>
+</html>
